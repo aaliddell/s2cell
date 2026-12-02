@@ -166,6 +166,10 @@ def test_token_to_canonical_token(token, expected):
 @pytest.mark.parametrize('cell_id, is_valid', [
     (0b1111010101010101010101010101010101010101010101010101010101010101, False),  # Invalid face
     (0, False),
+    (-1, False),
+    (-4, False),
+    (-(1 << 60), False),
+    (-(1 << 62), False),
 ] + [
     (1 << even_number, True) for even_number in range(0, _S2_POS_BITS, 2)
 ] + [
@@ -173,6 +177,15 @@ def test_token_to_canonical_token(token, expected):
 ])
 def test_cell_id_is_valid(cell_id, is_valid):
     assert s2cell.cell_id_is_valid(cell_id) == is_valid
+
+
+@pytest.mark.parametrize('invalid_cell_id', [1.0, '1', True, False])
+def test_cell_id_is_valid_invalid_type(invalid_cell_id):
+    with pytest.raises(
+        TypeError,
+        match=re.escape(f'Cannot decode S2 cell ID from type: {type(invalid_cell_id)}'),
+    ):
+        s2cell.cell_id_is_valid(invalid_cell_id)
 
 
 def test_cell_id_is_valid_compat():

@@ -858,12 +858,12 @@ def cell_id_is_valid(cell_id: int) -> bool:
 
     """
     # Check input
-    if not isinstance(cell_id, int):
+    if not isinstance(cell_id, int) or isinstance(cell_id, bool):
         raise TypeError('Cannot decode S2 cell ID from type: {}'.format(type(cell_id)))
 
-    # Check for zero ID
+    # Check for zero or negative ID
     # This avoids overflow warnings below when 1 gets added to max uint64
-    if cell_id == 0:
+    if cell_id <= 0:
         return False
 
     # Check face bits
